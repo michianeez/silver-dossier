@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Wallet</title>
+<meta name="description" content="Your secret-agent mission wallet for The Silver Dossier. Four secret missions. One night. Trust no one.">
+<meta name="theme-color" content="#0c1524">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Silver Dossier">
+<meta property="og:title" content="Mission Wallet · The Silver Dossier">
+<meta property="og:description" content="Four secret missions. One night. Trust no one.">
+<meta property="og:image" content="preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A classified agent dossier with the words Mission Wallet">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1524'/%3E%3Cpath d='M14 46c1-11 8-16 18-16s17 5 18 16z' fill='%23e8edf5'/%3E%3Ccircle cx='32' cy='24' r='9' fill='%23e8edf5'/%3E%3Cpath d='M14 20h36l-4-4c-1-5-6-8-14-8s-13 3-14 8z' fill='%23e8edf5'/%3E%3Crect x='24' y='22' width='16' height='4' rx='2' fill='%233ad3c1'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">
+<script>
+/* ============================================================
+   SETTINGS — edit before the party
+   ============================================================ */
+// Shown at the foot of the Mission briefing page so the host can check that
+// every phone has the same mission list. Bump it whenever the library changes.
+const LIBRARY_VERSION = 3;
+
+/* ============================================================
+   MISSION LIBRARY — The Silver Dossier (144 missions: 37 easy, 67 medium, 40 hard)
+   Ids are fixed and never renumbered (the deal sorts by id).
+   A new mission takes the next free id (next: m148). Ids are never shown to players.
+   Library v3: Palm Reader (m145), Valet Service (m146) and Back to Back (m147) replaced
+   three missions at the same difficulty; ids m021, m063 and m095 are retired.
+   ============================================================ */
+const MISSIONS = [
+  { id: "m001", difficulty: "easy"  , title: "Sip Signal", description: "Get another agent to take a sip of their drink. You must initiate their action." },
+  { id: "m002", difficulty: "medium", title: "Finger Guns", description: "Get another agent to do \"finger guns\" at you." },
+  { id: "m003", difficulty: "easy"  , title: "Song Verdict", description: "Get another agent to say they hate or love a song." },
+  { id: "m004", difficulty: "medium", title: "Punchline Partner", description: "Tell a joke and get another agent to complete the punchline." },
+  { id: "m005", difficulty: "medium", title: "Sentence Finisher", description: "Get another agent to finish one of your sentences." },
+  { id: "m006", difficulty: "medium", title: "Eavesdropper", description: "Talk to an agent and get a third agent to ask what you're talking about." },
+  { id: "m007", difficulty: "medium", title: "Battle Scars", description: "Get another agent to show you a scar on their body." },
+  { id: "m008", difficulty: "hard"  , title: "Ink Confession", description: "Get another agent to explain/talk about their tattoo. They must offer that information of their own volition." },
+  { id: "m009", difficulty: "medium", title: "Foul Play", description: "Get another agent to accuse you of cheating in the game." },
+  { id: "m010", difficulty: "hard"  , title: "Boring Briefing", description: "Get another agent to yawn, then say to them, 'Am I boring you, Agent?'" },
+  { id: "m011", difficulty: "hard"  , title: "Phantom Illness", description: "Make up an illness and convince two agents that this fake illness put you on bed rest for three weeks at some point in your life." },
+  { id: "m012", difficulty: "medium", title: "Accent Agent", description: "Get another agent to say something in a foreign accent." },
+  { id: "m013", difficulty: "easy"  , title: "Field Medic", description: "Get another agent to give you medical advice." },
+  { id: "m014", difficulty: "easy"  , title: "Spell It Out", description: "Get another agent to spell out either their first or last name." },
+  { id: "m015", difficulty: "medium", title: "The Wink", description: "Get another agent to wink at you." },
+  { id: "m016", difficulty: "easy"  , title: "Dream Report", description: "Get another agent to tell you about a dream they had." },
+  { id: "m017", difficulty: "easy"  , title: "Wounded Operative", description: "Walk with a limp and get another agent to ask what happened." },
+  { id: "m018", difficulty: "easy"  , title: "Bad Maths", description: "Get another agent to correct your maths." },
+  { id: "m019", difficulty: "medium", title: "Colour Clash", description: "Get another agent to disagree with you over the colour of something." },
+  { id: "m020", difficulty: "hard"  , title: "Knuckle Cracker", description: "Get another agent to crack their knuckles." },
+  { id: "m145", difficulty: "medium", title: "Palm Reader", description: "Pretend to read another agent's palm, and get them to ask you what else you can see." },
+  { id: "m022", difficulty: "medium", title: "Lyric Sabotage", description: "Get the words to a song wrong and get another agent to correct you." },
+  { id: "m023", difficulty: "easy"  , title: "Time Check", description: "Get another agent to correct you on the time of day." },
+  { id: "m024", difficulty: "medium", title: "Dropped Asset", description: "Get another agent to tell you that you've dropped something." },
+  { id: "m025", difficulty: "medium", title: "Due West", description: "Get another agent to argue with you about which way west is." },
+  { id: "m026", difficulty: "hard"  , title: "Look Over There", description: "Point and get another agent to look where you are pointing three times over the course of the evening (It must be the same agent all three times)." },
+  { id: "m027", difficulty: "easy"  , title: "Allergy Intel", description: "Get another agent to tell you about an allergy of theirs." },
+  { id: "m028", difficulty: "hard"  , title: "Moonwalker", description: "Get another agent to moonwalk." },
+  { id: "m029", difficulty: "medium", title: "Sugar Code", description: "Address one (or more) agent as \"sugar\" in a Texan accent at least three times in a conversation without them noticing." },
+  { id: "m030", difficulty: "medium", title: "Whistleblower", description: "Get another agent to whistle." },
+  { id: "m031", difficulty: "medium", title: "Long-Range Wave", description: "Get another agent to wave at you from more than 20 feet away." },
+  { id: "m032", difficulty: "medium", title: "Under the Table", description: "Drop something small under a table, such as a coin or a bottle cap, and get another agent to reach under and get it for you." },
+  { id: "m033", difficulty: "easy"  , title: "Lost Device", description: "Tell another agent that you can't find your phone and get them to call it." },
+  { id: "m034", difficulty: "medium", title: "The Name's Bond", description: "Get another agent to introduce themselves using the \"I'm Bond, James Bond\" framework." },
+  { id: "m035", difficulty: "hard"  , title: "Triple Echo", description: "Get another agent to repeat themselves three times." },
+  { id: "m036", difficulty: "easy"  , title: "Fake Lexicon", description: "Make up a word and get another agent to ask what it means." },
+  { id: "m037", difficulty: "medium", title: "Weird Wave", description: "Wave hello to another agent in a weird way, and get them to do it back" },
+  { id: "m038", difficulty: "medium", title: "You're Wrong", description: "Get another agent to say \"You're wrong.\"" },
+  { id: "m039", difficulty: "easy"  , title: "Invented Idiom", description: "Make up a saying/idiom and use it in a conversation. Get another agent to ask what it means." },
+  { id: "m040", difficulty: "easy"  , title: "Name Slip", description: "Say another agent's name just slightly wrong and get them to correct you." },
+  { id: "m041", difficulty: "medium", title: "Hair Compliment", description: "Get another agent to compliment your hair." },
+  { id: "m042", difficulty: "medium", title: "Misquote", description: "Get a film quote wrong and get another agent to correct you." },
+  { id: "m043", difficulty: "easy"  , title: "Hiccup Cure", description: "Fake a fit of hiccups. Get another agent to give suggestions to cure your hiccups." },
+  { id: "m044", difficulty: "medium", title: "Animal Instinct", description: "Get another agent to make an animal noise." },
+  { id: "m045", difficulty: "medium", title: "Game Over", description: "Get another agent to say \"Game over.\"" },
+  { id: "m046", difficulty: "medium", title: "For Fox's Sake", description: "Ask another agent, \"What noises do foxes make?\". You only succeed if their answer refers to the viral song \"The Fox (What Does the Fox Say?)\"" },
+  { id: "m047", difficulty: "easy"  , title: "Rock-Paper-Victory", description: "Get another agent to play Rock-Paper-Scissors with you (until you win). Cheer loudly when you win." },
+  { id: "m048", difficulty: "hard"  , title: "Waterworks", description: "Get another agent to ask if you are crying." },
+  { id: "m049", difficulty: "medium", title: "Spelling Bee", description: "Get another agent to correct your spelling." },
+  { id: "m050", difficulty: "easy"  , title: "Say Cheese", description: "Pretend to take a photo of another agent and get them to say \"Cheese.\"" },
+  { id: "m051", difficulty: "medium", title: "Pronunciation Police", description: "Get another agent to correct your pronunciation of something." },
+  { id: "m052", difficulty: "hard"  , title: "Double Bless", description: "Get another agent to say \"Bless you\" twice (It must be the same agent both times)." },
+  { id: "m053", difficulty: "medium", title: "Silly Face-Off", description: "Make a silly face at another agent. If they respond with another silly face, you've got them." },
+  { id: "m054", difficulty: "medium", title: "Ear Check", description: "Get another agent to touch their own ears" },
+  { id: "m055", difficulty: "hard"  , title: "Macarena Recruit", description: "Get another agent to do the Macarena." },
+  { id: "m056", difficulty: "hard"  , title: "Shoeless", description: "Convince another agent to take their shoes off" },
+  { id: "m057", difficulty: "medium", title: "Macarena Fail", description: "Do the Macarena completely wrong and get another agent to correct you." },
+  { id: "m058", difficulty: "easy"  , title: "Pet Photo", description: "Get another agent to show you a picture of their pet" },
+  { id: "m059", difficulty: "easy"  , title: "School Days", description: "Get another agent to reminisce about school." },
+  { id: "m060", difficulty: "medium", title: "One-Upmanship", description: "Tell a story about your childhood and get another agent to one-up you" },
+  { id: "m061", difficulty: "hard"  , title: "Skyfall Request", description: "Get another agent to ask someone at the bar to play Skyfall by Adele on the soundsystem" },
+  { id: "m062", difficulty: "medium", title: "Mixed Messages", description: "Mix a metaphor and get another agent to correct you on it" },
+  { id: "m146", difficulty: "hard"  , title: "Valet Service", description: "Get another agent to fix something on your outfit for you, such as straightening your tie, doing up a clasp or tucking in a label." },
+  { id: "m064", difficulty: "hard"  , title: "Revolving Door", description: "Get another agent to go from outside to inside to outside or vice versa within 30 seconds" },
+  { id: "m065", difficulty: "medium", title: "Jazz Hands", description: "Get another agent to do jazz hands" },
+  { id: "m066", difficulty: "medium", title: "The Wave", description: "Start \"the wave\" and get another agent to join in" },
+  { id: "m067", difficulty: "hard"  , title: "Long Exposure", description: "Get another agent to pose for a photo for over 15 seconds while you take their video instead" },
+  { id: "m068", difficulty: "medium", title: "Silly Walk Mirror", description: "Do a silly walk and get another agent to do one as well" },
+  { id: "m069", difficulty: "medium", title: "Breath Hold", description: "Get another agent to hold their breath" },
+  { id: "m070", difficulty: "hard"  , title: "Eyes Shut", description: "Get another agent to close their eyes for 10 seconds" },
+  { id: "m071", difficulty: "medium", title: "Mystery Hum", description: "Hum and get another agent to ask what song you're humming" },
+  { id: "m072", difficulty: "medium", title: "Name That Tune", description: "Describe a song to another agent as though you can't remember it, and get them to correctly identify it" },
+  { id: "m073", difficulty: "medium", title: "Air Guitar", description: "Get another agent to play air guitar" },
+  { id: "m074", difficulty: "medium", title: "Copycat", description: "Get another agent to do an impression of you." },
+  { id: "m075", difficulty: "easy"  , title: "Polyglot", description: "Get another agent to say something in a different language." },
+  { id: "m076", difficulty: "hard"  , title: "Delayed Reminder", description: "Ask an agent to message you later to remind you to do something. If they message you, reply with a screenshot of the mission." },
+  { id: "m077", difficulty: "medium", title: "Mistaken Identity", description: "Insist that an actor in a film is someone else. Get another agent to check on the internet." },
+  { id: "m078", difficulty: "medium", title: "Birthday Blunder", description: "Get an agent's birthday wrong and get them to correct you." },
+  { id: "m079", difficulty: "hard"  , title: "Phantom Noise", description: "Pretend that you can hear a non-existent noise and get an agent to agree they can hear it too." },
+  { id: "m080", difficulty: "easy"  , title: "Worst Gift", description: "Get an agent to tell you about the worst present they ever received." },
+  { id: "m081", difficulty: "hard"  , title: "Snow Alert", description: "Tell an agent that it's just started snowing outside and get them to go and check." },
+  { id: "m082", difficulty: "hard"  , title: "Whoopee", description: "Get another agent to make an imitation fart sound." },
+  { id: "m083", difficulty: "medium", title: "English Impression", description: "Get another agent to do a Johnny English impression." },
+  { id: "m084", difficulty: "hard"  , title: "The Bard", description: "Get another agent to quote Shakespeare to you" },
+  { id: "m085", difficulty: "medium", title: "Tongue Twister", description: "Convince another agent to try to lick the tip of their nose/roll their tongue" },
+  { id: "m086", difficulty: "medium", title: "Condiment Conspiracy", description: "Convince another agent that something that is not normally considered a condiment is a condiment" },
+  { id: "m087", difficulty: "hard"  , title: "Whisper Network", description: "Get another agent to whisper in a conversation with you, even when whispering is not needed" },
+  { id: "m088", difficulty: "medium", title: "Carol Duet", description: "Get another agent to sing a Christmas song with you" },
+  { id: "m089", difficulty: "hard"  , title: "Quack", description: "Get another agent to quack" },
+  { id: "m090", difficulty: "medium", title: "Cartoon Voice", description: "Get another agent to speak like a cartoon character (e.g., Daffy Duck, Peppa Pig)" },
+  { id: "m091", difficulty: "hard"  , title: "Creepy Crawly", description: "Get another agent to think they have a bug crawling on them" },
+  { id: "m092", difficulty: "easy"  , title: "First Crush", description: "Get another agent to tell you their first celebrity crush" },
+  { id: "m093", difficulty: "medium", title: "Handshake Shot", description: "Get another agent to take a candid picture of two people shaking hands" },
+  { id: "m094", difficulty: "easy"  , title: "Mugshot", description: "Get another agent to take a picture of you and message it to you." },
+  { id: "m147", difficulty: "medium", title: "Back to Back", description: "Get another agent to stand back to back with you to compare heights." },
+  { id: "m096", difficulty: "medium", title: "Laugh Track", description: "Get another agent to take a candid picture of two people laughing" },
+  { id: "m097", difficulty: "medium", title: "Speak Up", description: "Get another agent to ask you to speak up/louder" },
+  { id: "m098", difficulty: "medium", title: "Volume Control", description: "Get another agent to ask you to stop talking so loud" },
+  { id: "m099", difficulty: "easy"  , title: "Superhero Intel", description: "Get another agent to say their favourite superhero" },
+  { id: "m100", difficulty: "hard"  , title: "Applause", description: "Get another agent to give you a round of applause" },
+  { id: "m101", difficulty: "medium", title: "Meta Photography", description: "Take a candid photo of another group of agents taking a photo, including the other group's photographer." },
+  { id: "m102", difficulty: "easy"  , title: "Big Day", description: "Get another agent to talk about a major life event." },
+  { id: "m103", difficulty: "easy"  , title: "Rules of the Game", description: "Get another agent to explain a game to you" },
+  { id: "m104", difficulty: "hard"  , title: "I Got Got", description: "Get another agent to say \"I got Got\" to you" },
+  { id: "m105", difficulty: "easy"  , title: "Iron Grip", description: "Insist on a very firm handshake with any agent you're meeting for the first time tonight" },
+  { id: "m106", difficulty: "medium", title: "Haiku on Demand", description: "Claim to be a great lover of spontaneous haikus and get another agent to ask you to come up with one on the spot" },
+  { id: "m107", difficulty: "medium", title: "Double Cheers", description: "Get two different agents to say “cheers” within the same minute." },
+  { id: "m108", difficulty: "hard"  , title: "Martini Drop", description: "Get another agent to say the word 'martini' without them noticing." },
+  { id: "m109", difficulty: "hard"  , title: "Pattinson Provenance", description: "Come up with a believable story that results in you owning Robert Pattinson's autograph. If two different agents believe you, mark this mission as complete." },
+  { id: "m110", difficulty: "medium", title: "Fake Trivia", description: "Get an agent to answer a trivia question you’ve invented, with total confidence." },
+  { id: "m111", difficulty: "hard"  , title: "Toastmaster", description: "Start a toast yourself and get six other agents to raise their glasses with you." },
+  { id: "m112", difficulty: "hard"  , title: "Potato Speech", description: "Get involved in a toast, except you cannot initiate it yourself. Then, when the toast comes around, give a really elaborate speech that includes the word 'potatoes'." },
+  { id: "m113", difficulty: "medium", title: "Photobomb", description: "Appear in the background of another agent's photo, doing a finger gun pose" },
+  { id: "m114", difficulty: "easy"  , title: "Selfie", description: "Get another agent to take a selfie with you." },
+  { id: "m115", difficulty: "easy"  , title: "Fun Fact", description: "Get another agent to share a fun fact about themselves that you didn’t know." },
+  { id: "m116", difficulty: "medium", title: "Snack Offer", description: "Get another agent to offer you a snack without you asking." },
+  { id: "m117", difficulty: "easy"  , title: "Weather Report", description: "Start a conversation about the weather with an agent you haven't met before." },
+  { id: "m118", difficulty: "hard"  , title: "Codename", description: "Get another agent to call you by a nickname you invented this evening." },
+  { id: "m119", difficulty: "hard"  , title: "Wardrobe Swap", description: "Get another agent to try on an item of your clothing or an accessory." },
+  { id: "m120", difficulty: "easy"  , title: "Joke Teller", description: "Get another agent to tell you a joke" },
+  { id: "m121", difficulty: "hard"  , title: "Excellent Point", description: "Start a silly debate about a British cultural tradition and say \"excellent point, Agent\" three times without them noticing." },
+  { id: "m122", difficulty: "easy"  , title: "Rate It", description: "Get another agent to rate the food or drink in their hand out of ten." },
+  { id: "m123", difficulty: "hard"  , title: "Finger-Gun Squad", description: "Get three agents to strike a finger-gun pose together. A fourth agent must take the photo (it cannot be you)." },
+  { id: "m124", difficulty: "easy"  , title: "Lucky Number", description: "Find out another agent's lucky number and why it’s lucky." },
+  { id: "m125", difficulty: "medium", title: "Groan Pun", description: "Make a pun that gets a proper groan from another agent." },
+  { id: "m126", difficulty: "medium", title: "Camera Roll", description: "Get another agent to show you the last photo they took on their phone." },
+  { id: "m127", difficulty: "easy"  , title: "Seat Swap", description: "Get another agent to swap seats with you." },
+  { id: "m128", difficulty: "easy"  , title: "Origin Story", description: "Get another agent to tell you how they know the event organiser." },
+  { id: "m129", difficulty: "easy"  , title: "High Five", description: "Get another agent to give you a high five." },
+  { id: "m130", difficulty: "hard"  , title: "Arm Wrestle", description: "Get another agent to arm-wrestle you." },
+  { id: "m131", difficulty: "hard"  , title: "Shaken Not Stirred", description: "Get another agent to say \"shaken, not stirred.\"" },
+  { id: "m132", difficulty: "medium", title: "Napkin Note", description: "Get another agent to write something on a napkin for you." },
+  { id: "m133", difficulty: "easy"  , title: "Drink Holder", description: "Get another agent to hold your drink for you." },
+  { id: "m134", difficulty: "easy"  , title: "Star Sign", description: "Get another agent to tell you their star sign." },
+  { id: "m135", difficulty: "hard"  , title: "Secret Handshake", description: "Invent a secret handshake with another agent, then get them to perform it with you again later in the evening." },
+  { id: "m136", difficulty: "hard"  , title: "Cover Story", description: "Convince another agent you have a made-up job and keep the cover going for at least five minutes." },
+  { id: "m137", difficulty: "medium", title: "Suspicious Minds", description: "Get another agent to use the word \"suspicious\" in conversation." },
+  { id: "m138", difficulty: "hard"  , title: "Flamingo", description: "Get another agent to stand on one leg for at least five seconds." },
+  { id: "m139", difficulty: "medium", title: "Lookalike", description: "Get another agent to tell you which celebrity people say they look like." },
+  { id: "m140", difficulty: "hard"  , title: "The Tail", description: "Secretly tail another agent for five minutes and track their movements without being noticed. Then walk up to them and say, \"I've had eyes on you for five minutes, Agent,\" and tell them every place they went." },
+  { id: "m141", difficulty: "medium", title: "Thumb War", description: "Get another agent to have a thumb war with you." },
+  { id: "m142", difficulty: "medium", title: "Rendezvous", description: "Arrange to meet another agent at a specific spot at a set time later in the evening, and get them to turn up. When they arrive, greet them with: \"You came alone, Agent. Good. HQ will be pleased.\"" },
+  { id: "m143", difficulty: "medium", title: "Mirror Image", description: "Quietly copy another agent's body language for a minute until they notice and call you out on it." },
+  { id: "m144", difficulty: "medium", title: "Hot Take", description: "Get another agent to share an unpopular opinion with you." }
+];
+
+/* ============================================================
+   SCORING AND DEALING (no DOM here)
+   ============================================================ */
+const POINTS = { easy: 1, medium: 2, hard: 5 };
+
+function xmur3(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return function () {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^= h >>> 16) >>> 0;
+  };
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function normaliseCode(code) { return String(code).trim().toUpperCase(); }
+function dealPools(code) {
+  const rnd = mulberry32(xmur3(normaliseCode(code))());
+  const sorted = MISSIONS.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const pools = {};
+  for (const d of ['easy', 'medium', 'hard']) {
+    const a = sorted.filter(m => m.difficulty === d);
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    pools[d] = a;
+  }
+  return pools;
+}
+function agentLimit() {
+  const n = d => MISSIONS.filter(m => m.difficulty === d).length;
+  return Math.min(n('easy'), Math.floor(n('medium') / 2), n('hard'));
+}
+function dealMissions(code, n) {
+  const p = dealPools(code);
+  return [p.easy[n - 1], p.medium[2 * n - 2], p.medium[2 * n - 1], p.hard[n - 1]].map(m => ({
+    id: m.id, title: m.title, description: m.description, difficulty: m.difficulty,
+    points: POINTS[m.difficulty], status: 'pending', markedAt: null
+  }));
+}
+</script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ece2cb,#0c1524);--panel:light-dark(#faf5e8,#14213a);--panel2:light-dark(#e2d6b9,#1b2b48);
+--ink:light-dark(#161d2b,#e8edf5);--muted:light-dark(#4b5462,#a4b0c1);--line:light-dark(#c6b691,#2a3c5d);
+--accent:light-dark(#0a6b63,#3ad3c1);--on-accent:light-dark(#ffffff,#05201d);
+--ok:light-dark(#166b37,#62e394);--bad:light-dark(#b0261d,#ff8077);--amber:light-dark(#874d00,#ffc24f);--on-status:light-dark(#ffffff,#0c1524);
+--easy:light-dark(#0b5d96,#80caff);--med:light-dark(#4a3db2,#b6acff);--hard:light-dark(#951d85,#f59ce6);
+--type:'Special Elite','Courier New',monospace;--mono:'IBM Plex Mono',ui-monospace,monospace;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip;min-height:100svh;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--type);font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:17px;cursor:pointer;touch-action:manipulation;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{background:var(--panel2);border-color:var(--panel2);color:var(--muted);cursor:not-allowed}
+.wide{width:100%}
+.page{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 28px}
+.page.enter{animation:pin .25s ease-out}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.badge{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.2 var(--mono);padding:4px 9px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.badge svg{flex:none}
+.d-easy{color:var(--easy)}.d-medium{color:var(--med)}.d-hard{color:var(--hard)}
+.s-pending{color:var(--muted)}.s-accomplished{color:var(--ok)}.s-blown{color:var(--bad)}
+.stamp-ink{font-family:var(--type);text-transform:uppercase;border:3px double currentColor;border-radius:6px;padding:4px 10px;letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<!-- ============ PAGE 1: INTRO ============ -->
+<style>
+#p-intro{display:grid;gap:22px;text-align:center;padding-top:max(28px,env(safe-area-inset-top))}
+#p-intro .art{width:min(78vw,330px);margin:0 auto;display:block}
+#p-intro h1{font-size:clamp(40px,11vw,56px);letter-spacing:-.01em}
+.tag{color:var(--muted);margin:6px 0 0;font-size:17px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px 18px;display:grid;gap:16px}
+.q h2{font-size:26px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn .btn{min-height:60px;font-size:20px}
+</style>
+<main id="p-intro" class="page" hidden>
+  <svg class="art" viewBox="0 0 320 220" aria-hidden="true">
+    <g transform="rotate(-4 160 110)">
+      <path d="M30 40h88l14 16h158v150H30z" fill="var(--panel2)" stroke="var(--line)" stroke-width="2"/>
+      <rect x="30" y="64" width="260" height="142" rx="3" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+      <rect x="52" y="84" width="96" height="104" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+      <path d="M72 188c2-26 14-38 28-38s26 12 28 38z" fill="var(--ink)"/>
+      <circle cx="100" cy="132" r="17" fill="var(--ink)"/>
+      <path d="M70 120c6-2 14-3 30-3s24 1 30 3l-6-6c-2-14-10-20-24-20s-22 6-24 20z" fill="var(--ink)"/>
+      <rect x="86" y="128" width="28" height="7" rx="3" fill="var(--accent)"/>
+      <path d="M136 76v22a8 8 0 0 1-16 0V74a5 5 0 0 1 10 0v22" fill="none" stroke="var(--muted)" stroke-width="3"/>
+      <g fill="var(--muted)" opacity=".55"><rect x="166" y="90" width="98" height="7" rx="3"/><rect x="166" y="106" width="80" height="7" rx="3"/><rect x="166" y="122" width="92" height="7" rx="3"/><rect x="166" y="138" width="60" height="7" rx="3"/><rect x="166" y="154" width="86" height="7" rx="3"/></g>
+      <g transform="rotate(-12 222 168)"><rect x="168" y="150" width="112" height="36" rx="5" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="224" y="175" text-anchor="middle" font-family="Special Elite, Courier New, monospace" font-size="19" fill="var(--accent)">CLASSIFIED</text></g>
+    </g>
+  </svg>
+  <div>
+    <h1 tabindex="-1">Mission Wallet</h1>
+    <p class="tag">Four secret missions. One night. Trust no one.</p>
+  </div>
+  <section class="q" id="intro-q" aria-labelledby="intro-h">
+    <h2 id="intro-h">Are you ready to play the game?</h2>
+    <div class="yn"><button class="btn" id="yes">Yes</button><button class="btn ghost" id="no">No</button></div>
+  </section>
+  <section class="q" id="intro-no" hidden aria-live="polite">
+    <h2>Come back when you’re ready, agent.</h2>
+    <p class="tag" style="margin:0">This message will not self-destruct. Take your time.</p>
+    <button class="btn ghost wide" id="noback">Back to the question</button>
+  </section>
+</main>
+
+<!-- ============ PAGE 2: AGENT NAME ============ -->
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;min-height:48px}
+.back{min-height:48px;min-width:48px;padding:0 12px 0 4px;background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.file-no{font:500 13px var(--mono);color:var(--muted)}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 18px;display:grid;gap:14px}
+.form h1{font-size:clamp(28px,8vw,38px)}
+.field{display:grid;gap:6px}
+.field label{font-weight:600}
+.field input{width:100%;min-height:52px;font-size:20px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-family:var(--mono)}
+.field input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.field input[aria-invalid=true]{border-color:var(--bad)}
+.help{color:var(--muted);font-size:14px;margin:0}
+.err{color:var(--bad);font-size:14px;font-weight:600;margin:0}
+.err:empty{display:none}
+.prefix{display:flex;align-items:center;gap:10px}
+.prefix span{font:500 18px var(--mono);color:var(--muted)}
+</style>
+<main id="p-name" class="page" hidden>
+  <div class="top"><button class="back" id="name-back">‹ Back</button><span class="file-no">Recruitment form</span></div>
+  <form class="form" id="name-form" novalidate>
+    <h1 tabindex="-1" id="name-h">What’s your agent name?</h1>
+    <div class="field">
+      <div class="prefix"><span aria-hidden="true">Agent</span><input id="agent-name" name="agent-name" type="text" placeholder="Bond" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-labelledby="name-h" aria-describedby="name-err"></div>
+      <p class="err" id="name-err"></p>
+    </div>
+    <button class="btn wide" id="name-go" type="submit" disabled>Continue</button>
+  </form>
+</main>
+
+<!-- ============ PAGE 3: MISSION BRIEFING ============ -->
+<style>
+#p-briefing h1{font-size:clamp(26px,7.5vw,36px)}
+.lede{margin:8px 0 16px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.dealt-line{display:flex;flex-wrap:wrap;gap:8px 16px;font:500 14px var(--mono);color:var(--muted);margin:0 0 12px}
+.dealt-line b{color:var(--ink);font-weight:500}
+.decrypt{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px;display:grid;gap:10px}
+.decrypt p{margin:0;font-family:var(--type);font-size:20px}
+.scramble{font:500 15px var(--mono);color:var(--accent);overflow:hidden;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width 1.9s linear}
+.cards{display:grid;gap:10px;margin-bottom:14px}
+.card{perspective:1000px}
+.card .in{display:grid;transition:transform .55s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.card.up .in{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;border:1px solid var(--line);padding:11px 13px}
+.back-f{background:repeating-linear-gradient(135deg,var(--panel2) 0 10px,var(--panel) 10px 20px);display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:88px}
+.back-f .stamp-ink{color:var(--accent);font-size:17px;transform:rotate(-4deg)}
+.back-f span:last-child{font:500 13px var(--mono);color:var(--muted)}
+.front{background:var(--panel);transform:rotateY(180deg);display:grid;gap:5px;justify-items:start}
+.front h3{font-size:19px}
+.front p{margin:0;font-size:14.5px;line-height:1.4;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.card .in,.card.up .in{transform:none}.front{transform:none;display:none}.card.up .front{display:grid}.card.up .back-f{display:none}}
+.foot{margin-top:22px;display:grid;gap:10px;justify-items:center;text-align:center}
+.lib{font:500 12.5px var(--mono);color:var(--muted)}
+</style>
+<main id="p-briefing" class="page" hidden>
+  <div class="top"><span class="file-no">Briefing room</span><span class="file-no" id="brief-agent"></span></div>
+  <h1 tabindex="-1" id="brief-h">Mission briefing</h1>
+  <p class="lede">Your missions are dealt automatically. Nobody chooses, and nobody shares.</p>
+  <form class="form" id="deal-form" novalidate>
+    <div class="row2">
+      <div class="field">
+        <label for="code">Mission Code</label>
+        <input id="code" type="text" placeholder="SPY7" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-err">
+        <p class="err" id="code-err"></p>
+      </div>
+      <div class="field">
+        <label for="num">Agent number</label>
+        <input id="num" type="text" inputmode="numeric" placeholder="1" maxlength="6" autocomplete="off" aria-describedby="num-err">
+        <p class="err" id="num-err"></p>
+      </div>
+    </div>
+    <p class="help">All agents enter the same Mission Code, but each uses their own assigned agent number. Your host hands out the numbers, so don’t pick your own.</p>
+    <button class="btn wide" id="deal" type="submit" disabled>Deal my missions</button>
+  </form>
+  <p class="dealt-line" id="dealt-line" hidden></p>
+  <div class="decrypt" id="decrypt" hidden><p>Decrypting your briefing…</p><div class="scramble" id="scramble" aria-hidden="true"></div><div class="bar"><i id="dbar"></i></div></div>
+  <div class="cards" id="cards"></div>
+  <button class="btn wide" id="begin" hidden disabled>Begin mission</button>
+  <div class="foot">
+    <span class="lib" id="lib"></span>
+  </div>
+</main>
+
+<!-- ============ PAGES 4 + 5: MISSIONS CAROUSEL + SUMMARY ============ -->
+<style>
+#p-missions{padding-bottom:0;display:flex;flex-direction:column;min-height:100svh}
+.mbar{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:52px;margin-bottom:10px}
+.who{font:500 14px var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who b{color:var(--ink);font-weight:500}
+.sc{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.sc.off{visibility:hidden}
+.track{display:flex;contain:paint;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;align-items:flex-start;touch-action:pan-x pan-y;transition:height .2s}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:2px 2px 16px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 18px;display:grid;gap:14px;position:relative;overflow:hidden}
+.mcard::after{content:'';position:absolute;inset:0 0 auto;height:6px;background:currentColor;opacity:.9}
+.mno{font:500 14px var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.mcard h2{font-size:clamp(28px,8.5vw,40px);color:var(--ink);overflow-wrap:anywhere}
+.mcard .desc{font-size:19px;line-height:1.45;margin:0;color:var(--ink);overflow-wrap:anywhere}
+.acts{display:grid;gap:10px;margin-top:4px}
+.act{min-height:60px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+.act.ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--on-status)}
+.act.bad[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:var(--on-status)}
+.act .ic{display:none}.act[aria-pressed=true] .ic{display:inline}
+.act.pop{animation:pop .3s ease-out}
+@keyframes pop{40%{transform:scale(1.04)}}
+.state{font:500 14px var(--mono)}
+.nav{position:sticky;bottom:0;margin-top:auto;background:linear-gradient(transparent,var(--bg) 22%);padding:22px 0 max(14px,env(safe-area-inset-bottom));display:grid;gap:6px}
+.hint{text-align:center;font-size:13px;color:var(--muted);margin:0;transition:opacity .25s;min-height:20px}
+.hint.fade{opacity:0}
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.arw{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);font-size:22px;cursor:pointer;flex:none;display:grid;place-items:center}
+.arw:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:2px;align-items:center;justify-content:center}
+.dot{width:44px;height:48px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.dot i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;background:var(--panel)}
+.dot.s-accomplished i{background:var(--ok);color:var(--ok)}.dot.s-blown i{background:var(--bad);color:var(--bad)}
+.dot i svg{color:var(--on-status)}
+.dot[aria-current=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent)}
+.dot.sum i{border-radius:7px;color:var(--ink)}
+/* summary + debrief shared dossier table */
+.dossier{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.dhead{padding:16px 18px;background:var(--panel2);border-bottom:2px dashed var(--line);display:grid;gap:4px}
+.dhead h1,.dhead h2{font-size:clamp(22px,6.4vw,30px);overflow-wrap:anywhere}
+.dhead p{margin:0;font:500 13px var(--mono);color:var(--muted)}
+.dt{width:100%;border-collapse:collapse;font-size:15px}
+.dt th,.dt td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.dt thead th{font:500 12.5px var(--mono);color:var(--muted);font-weight:500}
+.dt .num{font:500 14px var(--mono);color:var(--muted);width:2em}
+.dt .nm{font-weight:600;overflow-wrap:anywhere}
+.dt .pts,.dt time,.dt .tm{font-family:var(--mono);white-space:nowrap;font-size:14px}
+.dt tbody tr.go{cursor:pointer}
+.dt tbody tr.go:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.rowlink{background:none;border:0;padding:4px 0;text-align:left;font-weight:600;cursor:pointer;min-height:40px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.dt tfoot th,.dt tfoot td{border-bottom:0;font-weight:600;font-size:16px}
+.dt .badge{font-size:12px;padding:3px 8px}
+@media (max-width:600px){
+ .dt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .dt tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+ .dt th,.dt td{display:block;padding:0;border:0}
+ .dt tbody .num{width:1.6em}
+ .dt tbody .nm{flex:1 1 calc(100% - 1.6em - 8px)}
+ .dt tbody .dif{margin-left:calc(1.6em + 8px)}
+ .dt [data-l]::before{content:attr(data-l) ' ';font:500 11.5px var(--mono);color:var(--muted)}
+ .dt tfoot tr{justify-content:space-between}
+}
+.tally{padding:14px 18px;display:grid;gap:4px}
+.tally p{margin:0}
+.tally .t1{font:500 14px var(--mono);color:var(--muted)}
+.tally .t2{font-family:var(--type);font-size:24px}
+.fin{padding:0 18px 18px;display:grid;gap:8px}
+.fin .help{text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);width:max-content;transition:opacity .25s,transform .25s;pointer-events:none;z-index:5;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:22px 20px;max-width:min(420px,calc(100vw - 32px));width:100%}
+dialog::backdrop{background:rgba(5,10,20,.6)}
+dialog h2{font-size:26px;margin-bottom:8px}
+dialog p{margin:0 0 18px;color:var(--muted)}
+dialog .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<main id="p-missions" class="page" hidden>
+  <h1 class="sr" tabindex="-1" id="m-h">Your missions</h1>
+  <div class="mbar"><span class="who" id="who"></span><button class="sc" id="sc"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 9h12M3 14h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Mission summary</button></div>
+  <div class="track" id="track"></div>
+  <div class="nav">
+    <p class="hint" id="hint" aria-hidden="true"></p>
+    <div class="navrow">
+      <button class="arw" id="prev" aria-label="Previous">‹</button>
+      <div class="dots" id="dots" role="group" aria-label="Progress"></div>
+      <button class="arw" id="next" aria-label="Next">›</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="confirm" aria-labelledby="cf-h" aria-describedby="cf-p">
+    <h2 id="cf-h">File final report?</h2>
+    <p id="cf-p">Results can’t be changed once filed.</p>
+    <div class="yn"><button class="btn ghost" id="cf-no">Keep going</button><button class="btn" id="cf-yes">File report</button></div>
+  </dialog>
+</main>
+
+<!-- ============ PAGE 6: FINAL DEBRIEF ============ -->
+<style>
+#p-debrief{display:grid;gap:16px}
+.trophy{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 18px 20px;text-align:center;position:relative;overflow:hidden;display:grid;gap:4px;justify-items:center}
+.trophy .ttc{font:500 14px var(--mono);color:var(--muted);margin:0 0 6px}
+.gauge{width:min(64vw,250px);height:auto;display:block}
+.gauge .arc{transition:stroke-dashoffset 1.2s cubic-bezier(.3,.7,.2,1)}
+.big{font-family:var(--type);fill:var(--ink)}
+.trophy .l1{font-weight:600;font-size:18px;margin:6px 0 0}
+.trophy .l2{margin:0;color:var(--muted)}
+.trophy .fl{font-family:var(--type);font-size:22px;margin:10px 0 0;color:var(--accent)}
+.cc{display:inline-block;margin:16px 0 4px;transform:rotate(-7deg);font-size:clamp(26px,8vw,34px);padding:6px 18px;border-width:5px}
+.cc.g{color:var(--ok)}.cc.a{color:var(--amber)}.cc.r{color:var(--bad)}
+.again{padding:6px 0 max(18px,env(safe-area-inset-bottom))}
+.dhead .dt-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+</style>
+<main id="p-debrief" class="page" hidden>
+  <section class="trophy" id="trophy" aria-labelledby="db-h"></section>
+  <section class="dossier" id="db-table"></section>
+  <div class="again"><button class="btn ghost wide" id="again">Play again</button></div>
+  <dialog id="again-dlg" aria-labelledby="ag-h" aria-describedby="ag-p">
+    <h2 id="ag-h">Start a new game?</h2>
+    <p id="ag-p">Your results will be cleared, but you’ll keep your agent name.</p>
+    <div class="yn"><button class="btn ghost" id="ag-no">Cancel</button><button class="btn" id="ag-yes">Start new game</button></div>
+  </dialog>
+</main>
+
+<script>
+{
+/* ---------- state ---------- */
+const KEY = 'missionWallet.v3';
+const fresh = () => ({ agentName: '', missionCode: '', agentNumber: null, libraryVersion: LIBRARY_VERSION, missions: [], phase: 'intro', currentPage: 1, dealtAt: null, completedAt: null, finalised: false, swipeHintSeen: false });
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
+  set(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} },
+  clear() { try { localStorage.removeItem(KEY); } catch (e) {} }
+};
+let S = fresh();
+const saved = store.get();
+if (saved && typeof saved === 'object') S = Object.assign(fresh(), saved);
+if (!Array.isArray(S.missions) || (S.missions.length && S.missions.length !== 4)) { S.missions = []; }
+const save = () => store.set(S);
+const LIMIT = agentLimit();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const now = () => isoLocal(new Date());
+const display = () => 'Agent ' + S.agentName;
+function clock(iso) {
+  const d = new Date(iso), t = new Date();
+  let s = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  if (d.toDateString() !== t.toDateString()) s += ', ' + d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' });
+  return s;
+}
+const timeEl = iso => iso ? `<time datetime="${esc(iso)}">${esc(clock(iso))}</time>` : '<span class="tm" aria-label="not marked">–</span>';
+function duration() {
+  if (!S.dealtAt || !S.completedAt) return null;
+  const ms = new Date(S.completedAt) - new Date(S.dealtAt);
+  if (!(ms >= 0)) return null;
+  const mins = Math.floor(ms / 60000), h = Math.floor(mins / 60), m = mins % 60;
+  const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  if (mins < 1) return { text: 'under 1 min', words: 'under 1 minute' };
+  if (h < 1) return { text: m + ' min', words: pl(m, 'minute') };
+  return { text: h + ' h' + (m ? ' ' + m + ' min' : ''), words: pl(h, 'hour') + (m ? ' ' + pl(m, 'minute') : '') };
+}
+const score = () => S.missions.reduce((t, m) => t + (m.status === 'accomplished' ? m.points : 0), 0);
+const count = st => S.missions.filter(m => m.status === st).length;
+const allMarked = () => S.missions.length === 4 && S.missions.every(m => m.status !== 'pending');
+function announce(t) { const l = $('live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); }
+function buzz() { try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }
+
+/* ---------- icons + badges ---------- */
+const ICON = {
+  tick: '<svg class="ic" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  eye: '<svg class="ic" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.8 3.4 8 3.4 14.8 8 14.8 8 12.2 12.6 8 12.6 1.2 8 1.2 8z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/><path d="M10.4 .8L7.4 5.6l2.6 2.2-3 7.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+  clock: '<svg class="ic" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 4.6V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  file: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h7l3 3v9H3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 8h5M5.5 11h5" stroke="currentColor" stroke-width="1.7"/></svg>'
+};
+const pips = n => `<svg width="${n * 7 + 2}" height="10" viewBox="0 0 ${n * 7 + 2} 10" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<path d="M${i * 7 + 4.5} 1l3.5 4-3.5 4-3.5-4z" fill="currentColor"/>`).join('')}</svg>`;
+const DIFF = { easy: ['Easy', '1 pt', 1], medium: ['Medium', '2 pts', 2], hard: ['Hard', '5 pts', 3] };
+const diffBadge = d => `<span class="badge d-${d}">${pips(DIFF[d][2])}<span>${DIFF[d][0]} · ${DIFF[d][1]}</span></span>`;
+const STAT = { pending: ['Pending', ICON.clock], accomplished: ['Accomplished', ICON.tick], blown: ['Cover blown', ICON.eye] };
+const statBadge = s => `<span class="badge s-${s}">${STAT[s][1].replace('class="ic" ', '')}<span>${STAT[s][0]}</span></span>`;
+const ptsText = m => (m.status === 'accomplished' ? m.points : m.status === 'blown' ? 0 : '–') + ' / ' + m.points;
+
+/* ---------- routing ---------- */
+const SECTIONS = { 1: 'p-intro', 2: 'p-name', 3: 'p-briefing', 4: 'p-missions', 5: 'p-missions', 6: 'p-debrief' };
+const PHASES = { 1: 'intro', 2: 'name', 3: 'briefing', 4: 'missions', 5: 'summary', 6: 'debrief' };
+function parse(h) {
+  if (h === 'intro') return { page: 1 };
+  if (h === 'name') return { page: 2 };
+  if (h === 'briefing') return { page: 3 };
+  const m = /^mission-([1-4])$/.exec(h);
+  if (m) return { page: 4, idx: +m[1] - 1 };
+  if (h === 'summary') return { page: 5, idx: 4 };
+  if (h === 'debrief') return { page: 6 };
+  return null;
+}
+const hashFor = t => t.page === 4 ? 'mission-' + (t.idx + 1) : PHASES[t.page];
+function maxStep() {
+  if (S.finalised) return 6;
+  if (S.missions.length === 4) return 5;
+  if (S.agentName) return 3;
+  if (S.phase !== 'intro') return 2;
+  return 1;
+}
+function stepTarget(p) {
+  if (p >= 4) { const i = Math.min(Math.max((S.currentPage || 1) - 1, 0), 4); return i === 4 ? { page: 5, idx: 4 } : { page: 4, idx: i }; }
+  return { page: p };
+}
+function stateTarget() {
+  const p = { intro: 1, name: 2, briefing: 3, missions: 4, summary: 5, debrief: 6 }[S.phase] || 1;
+  return stepTarget(Math.min(p, maxStep()));
+}
+let shown = null;
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  let t = parse(h);
+  if (S.finalised) t = { page: 6 };
+  else if (!t) t = stateTarget();
+  else if (t.page === 6 || t.page > maxStep()) t = stepTarget(Math.min(maxStep(), 5));
+  const want = hashFor(t);
+  if (h !== want) history.replaceState(null, '', '#' + want);
+  show(t);
+}
+function nav(hash) { if (location.hash.slice(1) === hash) route(); else location.hash = hash; }
+function newGame() {
+  const name = S.agentName;
+  store.clear();
+  S = fresh();
+  S.agentName = name;
+  S.phase = name ? 'briefing' : 'intro';
+  save();
+  dealToken++;
+  shown = null;
+  $('code').value = ''; $('num').value = '';
+  delete $('code').dataset.t; delete $('num').dataset.t; delete $('cards').dataset.anim;
+  ['code-err', 'num-err'].forEach(id => { $(id).textContent = ''; });
+  history.replaceState(null, '', name ? '#briefing' : '#intro');
+  show(name ? { page: 3 } : { page: 1 });
+}
+function show(t) {
+  const sec = SECTIONS[t.page];
+  const changed = !shown || SECTIONS[shown.page] !== sec;
+  S.phase = PHASES[t.page];
+  if (t.page === 4 || t.page === 5) S.currentPage = t.idx + 1;
+  save();
+  for (const id of new Set(Object.values(SECTIONS))) { const el = $(id); el.hidden = id !== sec; }
+  const el = $(sec);
+  if (changed) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); window.scrollTo(0, 0); }
+  if (t.page === 1) renderIntro();
+  if (t.page === 2) renderName();
+  if (t.page === 3) renderBriefing();
+  if (t.page === 4 || t.page === 5) renderCarousel(t.idx, changed);
+  if (t.page === 6) renderDebrief();
+  if (changed && shown) { const h = el.querySelector('h1'); if (h) h.focus({ preventScroll: true }); }
+  shown = t;
+}
+addEventListener('hashchange', route);
+addEventListener('popstate', () => { if (S.finalised) { history.pushState(null, '', '#debrief'); route(); } });
+
+/* ---------- page 1 ---------- */
+function renderIntro() { $('intro-q').hidden = false; $('intro-no').hidden = true; }
+$('yes').onclick = () => { S.phase = 'name'; save(); nav('name'); };
+$('no').onclick = () => { $('intro-q').hidden = true; $('intro-no').hidden = false; $('noback').focus(); };
+$('noback').onclick = () => { $('intro-no').hidden = true; $('intro-q').hidden = false; $('yes').focus(); };
+
+/* ---------- page 2 ---------- */
+const nameIn = $('agent-name');
+function cleanName(v) { return v.trim().replace(/^agent\s+/i, '').trim(); }
+function capFirst(v) { return v ? v.charAt(0).toUpperCase() + v.slice(1) : v; }
+function nameError(v, strict) {
+  const n = cleanName(v);
+  if (!n) return strict ? 'Enter an agent name.' : '';
+  if (/\s/.test(n)) return 'Use a single word, with no spaces.';
+  if (n.length > 20) return 'Keep it to 20 characters or fewer.';
+  return '';
+}
+function checkName(strict) {
+  const e = nameError(nameIn.value, strict);
+  const valid = !nameError(nameIn.value, true);
+  $('name-err').textContent = e;
+  nameIn.setAttribute('aria-invalid', e ? 'true' : 'false');
+  $('name-go').disabled = !valid;
+  return valid;
+}
+function renderName() { if (S.agentName && !nameIn.value) nameIn.value = S.agentName; checkName(false); }
+nameIn.addEventListener('input', () => {
+  const v = nameIn.value, c = capFirst(v);
+  if (c !== v) { const p = nameIn.selectionStart; nameIn.value = c; try { nameIn.setSelectionRange(p, p); } catch (e) {} }
+  checkName(false);
+});
+nameIn.addEventListener('blur', () => { if (nameIn.value) checkName(true); });
+$('name-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!checkName(true)) { nameIn.focus(); return; }
+  S.agentName = capFirst(cleanName(nameIn.value));
+  S.phase = 'briefing'; save();
+  nav('briefing');
+});
+$('name-back').onclick = () => nav('intro');
+
+/* ---------- page 3 ---------- */
+const codeIn = $('code'), numIn = $('num');
+$('lib').textContent = 'Library v' + LIBRARY_VERSION + ' · ' + MISSIONS.length + ' missions';
+const codeErr = v => /^[A-Za-z0-9]{4,6}$/.test(v.trim()) ? '' : 'Mission Code must be 4 to 6 letters or numbers.';
+const numErr = v => { const s = v.trim(); return /^\d+$/.test(s) && +s >= 1 && +s <= LIMIT ? '' : `This game supports agents 1 to ${LIMIT}.`; };
+function checkDeal(showAll) {
+  const ce = codeErr(codeIn.value), ne = numErr(numIn.value);
+  const sc = showAll || codeIn.dataset.t, sn = showAll || numIn.dataset.t;
+  $('code-err').textContent = sc ? ce : ''; codeIn.setAttribute('aria-invalid', sc && ce ? 'true' : 'false');
+  $('num-err').textContent = sn ? ne : ''; numIn.setAttribute('aria-invalid', sn && ne ? 'true' : 'false');
+  $('deal').disabled = !!(ce || ne);
+  return !(ce || ne);
+}
+for (const inp of [codeIn, numIn]) {
+  inp.addEventListener('input', () => { if (inp.value.trim().length >= (inp === codeIn ? 4 : 1)) inp.dataset.t = 1; checkDeal(false); });
+  inp.addEventListener('blur', () => { if (inp.value) { inp.dataset.t = 1; checkDeal(false); } });
+}
+let dealToken = 0;
+function cardHTML(m, i) {
+  return `<div class="card" data-i="${i}"><div class="in">
+    <div class="face back-f" aria-hidden="true"><span class="stamp-ink">Classified</span><span>File ${i + 1} of 4</span></div>
+    <div class="face front" aria-hidden="true">${diffBadge(m.difficulty)}<h3>${esc(m.title)}</h3><p>${esc(m.description)}</p></div>
+  </div></div>`;
+}
+function flipUp(card) { card.classList.add('up'); card.querySelector('.front').removeAttribute('aria-hidden'); }
+function renderBriefing() {
+  $('brief-h').textContent = 'Mission briefing, ' + display();
+  $('brief-agent').textContent = display();
+  const dealt = S.missions.length === 4;
+  $('deal-form').hidden = dealt;
+  $('dealt-line').hidden = !dealt;
+  if (dealt) {
+    $('dealt-line').innerHTML = `<span>Mission Code <b>${esc(S.missionCode)}</b></span><span>Agent no. <b>${esc(S.agentNumber)}</b></span>`;
+    if (!$('cards').dataset.anim) {
+      $('decrypt').hidden = true;
+      $('cards').innerHTML = S.missions.map(cardHTML).join('');
+      $('cards').querySelectorAll('.card').forEach(flipUp);
+      $('begin').hidden = false; $('begin').disabled = false;
+    }
+  } else {
+    $('cards').innerHTML = ''; $('begin').hidden = true; $('decrypt').hidden = true;
+    if (!codeIn.value && S.missionCode) codeIn.value = S.missionCode;
+    checkDeal(false);
+  }
+}
+$('deal-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (S.missions.length) return;
+  codeIn.dataset.t = numIn.dataset.t = 1;
+  if (!checkDeal(true)) return;
+  const code = normaliseCode(codeIn.value), n = +numIn.value.trim();
+  S.missionCode = code; S.agentNumber = n;
+  S.missions = dealMissions(code, n);
+  S.dealtAt = now(); S.libraryVersion = LIBRARY_VERSION;
+  save();
+  playDeal();
+});
+function playDeal() {
+  const tok = ++dealToken, cards = $('cards');
+  cards.dataset.anim = '1';
+  renderBriefing();
+  cards.innerHTML = S.missions.map(cardHTML).join('');
+  $('begin').hidden = false; $('begin').disabled = true;
+  const dec = $('decrypt'); dec.hidden = false;
+  announce('Decrypting your briefing.');
+  const bar = $('dbar'); bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = ''; bar.style.width = '100%';
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*/';
+  const scr = $('scramble');
+  const iv = reduce.matches ? 0 : setInterval(() => { scr.textContent = Array.from({ length: 40 }, () => chars[Math.floor(Math.random() * chars.length)]).join(''); }, 70);
+  if (reduce.matches) scr.textContent = 'Decoding…';
+  const wait = reduce.matches ? 700 : 2000, step = reduce.matches ? 150 : 450;
+  setTimeout(() => {
+    clearInterval(iv);
+    if (tok !== dealToken) return;
+    dec.hidden = true;
+    const els = [...cards.querySelectorAll('.card')];
+    els.forEach((c, i) => setTimeout(() => { if (tok === dealToken) flipUp(c); }, i * step));
+    setTimeout(() => {
+      if (tok !== dealToken) return;
+      delete cards.dataset.anim;
+      $('begin').disabled = false;
+      announce('Missions dealt: ' + S.missions.map(m => DIFF[m.difficulty][0] + ', ' + m.title).join('; ') + '. Begin mission is now available.');
+    }, (els.length - 1) * step + (reduce.matches ? 100 : 600));
+  }, wait);
+}
+$('begin').onclick = () => { if (S.missions.length === 4) { S.currentPage = 1; save(); nav('mission-1'); } };
+
+/* ---------- pages 4 + 5 ---------- */
+const track = $('track');
+let cur = 0, programmatic = false, touchSwipe = false, settleT = 0;
+function slideHTML(m, i) {
+  return `<section class="slide" data-i="${i}" aria-roledescription="slide" aria-label="Mission ${i + 1} of 4">
+  <article class="mcard d-${m.difficulty}">
+    <div class="mno"><span>Mission ${i + 1} of 4</span>${diffBadge(m.difficulty)}</div>
+    <h2>${esc(m.title)}</h2>
+    <p class="desc">${esc(m.description)}</p>
+    <p class="state s-${m.status}" data-state>${STAT[m.status][1]} ${STAT[m.status][0]}</p>
+    <div class="acts">
+      <button class="act ok" data-mark="accomplished" data-i="${i}" aria-pressed="${m.status === 'accomplished'}">${ICON.tick}Accomplished</button>
+      <button class="act bad" data-mark="blown" data-i="${i}" aria-pressed="${m.status === 'blown'}">${ICON.eye}Cover blown</button>
+    </div>
+  </article></section>`;
+}
+function tableHTML(interactive) {
+  const rows = S.missions.map((m, i) => `<tr class="${interactive ? 'go' : ''}" data-go="${i}">
+    <td class="num">${i + 1}</td>
+    <th scope="row" class="nm">${interactive ? `<button class="rowlink" data-go="${i}">${esc(m.title)}</button>` : esc(m.title)}</th>
+    <td class="dif">${diffBadge(m.difficulty)}</td>
+    <td>${statBadge(m.status)}</td>
+    <td data-l="Time">${timeEl(m.markedAt)}</td>
+    <td data-l="Points" class="pts">${ptsText(m)}</td></tr>`).join('');
+  return `<table class="dt"><thead><tr><th scope="col">#</th><th scope="col">Mission name</th><th scope="col">Difficulty</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">Points</th></tr></thead><tbody>${rows}</tbody>${interactive ? '' : `<tfoot><tr><th scope="row" colspan="5">Total</th><td class="pts">${score()} / 10</td></tr></tfoot>`}</table>`;
+}
+function summaryHTML() {
+  const a = count('accomplished'), b = count('blown'), p = count('pending'), ok = allMarked();
+  return `<section class="slide" data-i="4" aria-roledescription="slide" aria-label="Mission summary">
+  <div class="dossier">
+    <div class="dhead"><p>Mission summary</p><h2>${esc(display())} · Operation in progress</h2></div>
+    ${tableHTML(true)}
+    <div class="tally"><p class="t1">${a} accomplished · ${b} blown · ${p} pending</p><p class="t2">${score()} / 10 points so far</p></div>
+    <div class="fin"><button class="btn wide" id="file" ${ok ? '' : 'disabled aria-describedby="file-hint"'}>${ICON.file} File final report</button>${ok ? '' : '<p class="help" id="file-hint">Mark all four missions to unlock your debrief</p>'}</div>
+  </div></section>`;
+}
+function renderCarousel(idx, fresh) {
+  $('who').innerHTML = `<b>${esc(display())}</b> · ${score()}/10`;
+  if (fresh || !track.children.length) {
+    track.innerHTML = S.missions.map(slideHTML).join('') + summaryHTML();
+    renderDots();
+  }
+  cur = idx;
+  programmatic = true;
+  requestAnimationFrame(() => { track.scrollLeft = idx * track.clientWidth; setTimeout(() => { programmatic = false; }, 120); });
+  track.scrollLeft = idx * track.clientWidth;
+  updateNav();
+}
+function renderDots() {
+  $('dots').innerHTML = S.missions.map((m, i) => `<button class="dot s-${m.status}" data-to="${i}" aria-label="Mission ${i + 1}: ${STAT[m.status][0]}"><i>${m.status === 'pending' ? '' : STAT[m.status][1].replace('class="ic" ', '').replace(/width="1\d" height="1\d"/, 'width="14" height="14"')}</i></button>`).join('') +
+    `<button class="dot sum" data-to="4" aria-label="Mission summary"><i><svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4h12M3 9h12M3 14h8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></i></button>`;
+  updateNav();
+}
+function fitHeight() { const s = track.children[cur]; if (s) track.style.height = s.offsetHeight + 'px'; }
+function updateNav() {
+  [...$('dots').children].forEach((d, i) => d.setAttribute('aria-current', i === cur ? 'true' : 'false'));
+  [...track.children].forEach((s, i) => { s.inert = i !== cur; s.setAttribute('aria-hidden', i !== cur ? 'true' : 'false'); });
+  $('prev').disabled = cur === 0; $('next').disabled = cur === 4;
+  $('sc').classList.toggle('off', cur === 4); $('sc').tabIndex = cur === 4 ? -1 : 0; $('sc').setAttribute('aria-hidden', cur === 4 ? 'true' : 'false');
+  const hint = $('hint');
+  hint.textContent = cur === 4 ? 'Swipe right to review your missions' : 'Swipe ← → to switch missions';
+  hint.hidden = !!S.swipeHintSeen;
+  fitHeight();
+}
+function setIdx(i) {
+  cur = i;
+  S.currentPage = i + 1; S.phase = i === 4 ? 'summary' : 'missions'; save();
+  const h = i === 4 ? 'summary' : 'mission-' + (i + 1);
+  history.replaceState(null, '', '#' + h);
+  shown = i === 4 ? { page: 5, idx: 4 } : { page: 4, idx: i };
+  updateNav();
+}
+function go(i) {
+  i = Math.max(0, Math.min(4, i));
+  if (i === cur) return;
+  programmatic = true; touchSwipe = false;
+  setIdx(i);
+  track.scrollTo({ left: i * track.clientWidth, behavior: reduce.matches ? 'auto' : 'smooth' });
+  clearTimeout(settleT); settleT = setTimeout(() => { programmatic = false; }, 700);
+}
+track.addEventListener('touchstart', () => { if (!programmatic) touchSwipe = true; }, { passive: true });
+track.addEventListener('scroll', () => {
+  if (programmatic) return;
+  clearTimeout(settleT);
+  settleT = setTimeout(() => {
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    if (i !== cur) { setIdx(i); if (touchSwipe) hintSeen(); }
+    touchSwipe = false;
+  }, 110);
+}, { passive: true });
+function hintSeen() {
+  if (S.swipeHintSeen) return;
+  S.swipeHintSeen = true; save();
+  const h = $('hint'); h.classList.add('fade');
+  setTimeout(() => { h.hidden = true; h.classList.remove('fade'); }, 260);
+}
+addEventListener('resize', () => { if (!$('p-missions').hidden) { programmatic = true; track.scrollLeft = cur * track.clientWidth; fitHeight(); setTimeout(() => { programmatic = false; }, 150); } });
+$('prev').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1);
+$('sc').onclick = () => go(4);
+$('dots').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) go(+b.dataset.to); });
+addEventListener('keydown', e => {
+  if ($('p-missions').hidden || $('confirm').open || e.target.matches('input,textarea')) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+});
+track.addEventListener('click', e => {
+  const mk = e.target.closest('[data-mark]');
+  if (mk) { mark(+mk.dataset.i, mk.dataset.mark, mk); return; }
+  if (e.target.closest('#file')) { openConfirm(); return; }
+  const g = e.target.closest('[data-go]');
+  if (g && cur === 4) go(+g.dataset.go);
+});
+function mark(i, st, btn) {
+  const m = S.missions[i];
+  if (S.finalised || !m || m.status === st) return;
+  m.status = st;
+  if (!m.markedAt) m.markedAt = now();
+  let unlocked = false;
+  if (!S.completedAt && allMarked()) { S.completedAt = now(); unlocked = true; }
+  save();
+  const slide = track.children[i];
+  slide.querySelectorAll('[data-mark]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mark === st ? 'true' : 'false'));
+  const sEl = slide.querySelector('[data-state]'); sEl.className = 'state s-' + st; sEl.innerHTML = STAT[st][1] + ' ' + STAT[st][0];
+  btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+  buzz();
+  track.children[4].outerHTML = summaryHTML();
+  updateNav(); renderDots();
+  $('who').innerHTML = `<b>${esc(display())}</b> · ${score()}/10`;
+  if (unlocked) { toast('All missions marked. File your final report.'); announce(`Mission ${i + 1} marked ${STAT[st][0]}. All missions marked. File final report is unlocked.`); }
+  else announce(`Mission ${i + 1} marked ${STAT[st][0]}. ${score()} of 10 points so far.`);
+}
+let toastT = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); }
+const dlg = $('confirm');
+function openConfirm() { if (!allMarked()) return; dlg.showModal(); $('cf-no').focus(); }
+function closeConfirm() { if (dlg.open) dlg.close(); const f = $('file'); if (f) f.focus(); }
+$('cf-no').onclick = closeConfirm;
+dlg.addEventListener('cancel', e => { e.preventDefault(); closeConfirm(); });
+$('cf-yes').onclick = () => {
+  if (!allMarked() || S.finalised) return;
+  S.finalised = true; save();
+  dlg.close();
+  history.replaceState(null, '', '#debrief');
+  history.pushState(null, '', '#debrief');
+  show({ page: 6 });
+  announce('Final report filed. Case closed.');
+};
+
+/* ---------- page 6 ---------- */
+const FLAVOUR = [[100, 'Flawless work, agent.'], [80, 'Outstanding fieldwork. HQ is impressed.'], [60, 'Solid work. A few close calls.'], [30, 'Mission partly complete. Not bad, agent.'], [10, 'A rough night in the field.'], [0, 'Your cover’s in tatters. There’s always the next operation.']];
+function renderDebrief() {
+  const pts = score(), pct = pts * 10, a = count('accomplished');
+  const done = S.completedAt ? clock(S.completedAt) : '–';
+  const dur = duration();
+  const tone = a === 4 ? 'g' : a >= 2 ? 'a' : 'r';
+  const C = 2 * Math.PI * 82;
+  $('trophy').innerHTML = `
+    <div class="dhead" style="background:none;border:0;padding:0 0 6px;text-align:center"><p>Final debrief</p><h1 id="db-h" tabindex="-1">${esc(display())} · Completed ${S.completedAt ? `<time datetime="${esc(S.completedAt)}">${esc(done)}</time>` : '–'}</h1></div>
+    <p class="ttc">Time to complete: ${dur ? `<span aria-hidden="true">${dur.text}</span><span class="sr">${dur.words}</span>` : '–'}</p>
+    <svg class="gauge" viewBox="0 0 200 200" role="img" aria-label="${pct} percent, ${pts} of 10 points">
+      <circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 5"/>
+      <circle cx="100" cy="100" r="82" fill="none" stroke="var(--panel2)" stroke-width="16"/>
+      <circle class="arc" cx="100" cy="100" r="82" fill="none" stroke="var(--accent)" stroke-width="16" stroke-linecap="${pct ? 'round' : 'butt'}" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 100 100)"/>
+      <text class="big" x="100" y="116" text-anchor="middle" font-size="54">${pct}%</text>
+    </svg>
+    <p class="l1">${pts} / 10 points</p>
+    <p class="l2">${a} of 4 missions accomplished</p>
+    <p class="fl">${FLAVOUR.find(f => pct >= f[0])[1]}</p>
+    <span class="cc stamp-ink ${tone}" role="img" aria-label="Case closed, ${a} of 4 missions accomplished">Case closed</span>`;
+  $('db-table').innerHTML = `<div class="dhead"><p>Mission log</p><h2>Dossier · ${esc(S.missionCode)} · Agent no. ${esc(S.agentNumber)}</h2></div>${tableHTML(false)}`;
+  const arc = $('trophy').querySelector('.arc');
+  requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = C * (1 - pct / 100); }));
+}
+
+const agDlg = $('again-dlg');
+function closeAgain() { if (agDlg.open) agDlg.close(); $('again').focus(); }
+$('again').onclick = () => { agDlg.showModal(); $('ag-no').focus(); };
+$('ag-no').onclick = closeAgain;
+agDlg.addEventListener('cancel', e => { e.preventDefault(); closeAgain(); });
+$('ag-yes').onclick = () => { agDlg.close(); newGame(); announce('New game started. Enter the new Mission Code and your agent number.'); };
+
+/* ---------- start ---------- */
+route();
+}
+</script>
+</body>
+</html>
