@@ -1,5 +1,5 @@
 # silver-dossier
-key added
+
 The **Mission Wallet** is a phone web app for The Silver Dossier party game: each agent enters a shared Mission Code and their own agent number, gets four secret missions, marks each one Accomplished or Cover blown, and files a scored debrief. It is one HTML file with no server, accounts or sign-up, so anyone with the link can play. It is based on the physical 'Mission Wallet' device in the background party game 'Don't Get Got' but has missions unique to the Silver Dossier game. 
 
 ---
